@@ -120,6 +120,18 @@ def df_data_clean(df):
     return df
 
 
+def _validate_correction_models(df):
+    """未知機種へ他機種の定数を流用せず、保存前に設定不足を明示する。"""
+    known_models = build_mapping("bb", 239)
+    missing = sorted(set(df["model"].dropna()) - known_models.keys())
+    if missing:
+        raise ValueError(
+            "補正定数が未定義です: app/grape_constants.yml, "
+            f"models={missing}, halls={sorted(set(df['hall']))}。"
+            "根拠のある grape_contents を設定してから再取得してください。"
+        )
+
+
 def calc_rb_count(df):
     """
     予測メダル枚数を計算して列修正する関数。特定のホールに対してのみ適用される。
@@ -130,6 +142,7 @@ def calc_rb_count(df):
     df_specific_halls = df[(df["hall"].isin(specific_halls))].copy()
     if df_specific_halls.empty:
         return
+    _validate_correction_models(df_specific_halls)
 
     df_specific_halls["bb_medals"] = df_specific_halls["model"].map(
         build_mapping("bb", 239)
@@ -176,6 +189,7 @@ def calc_medal(df):
     df_specific_halls = df[(df["hall"].isin(specific_halls))].copy()
     if df_specific_halls.empty:
         return
+    _validate_correction_models(df_specific_halls)
 
     df_specific_halls["bb_medals"] = df_specific_halls["model"].map(
         build_mapping("bb", 239)
