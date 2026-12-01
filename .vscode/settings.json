@@ -3,5 +3,6 @@
   "python.terminal.activateEnvironment": true,
   "terminal.integrated.env.windows": {
     "PYTHONPATH": null
-  }
+  },
+  "python-envs.defaultEnvManager": "ms-python.python:venv"
 }
