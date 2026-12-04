@@ -1,9 +1,15 @@
 import os
+from pathlib import Path
+from dotenv import load_dotenv
 from datetime import date, timedelta
 from typing import Optional, Union, Any
 import pandas as pd
 from supabase import create_client, Client
 import streamlit as st
+
+# Local project settings override inherited Windows environment variables.
+# GitHub Actions keeps using its configured environment when .env is absent.
+load_dotenv(Path(__file__).resolve().parent.parent / ".env", override=True)
 
 
 @st.cache_resource
