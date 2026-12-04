@@ -1,9 +1,15 @@
 import os
+from pathlib import Path
+from dotenv import load_dotenv
 import pandas as pd
 from supabase import create_client, Client
 
 from config import config
 from utils.logger_setup import setup_logger
+
+# Prefer this repository's .env over inherited Windows variables during local runs.
+# A missing .env leaves GitHub Actions / CI environment variables unchanged.
+load_dotenv(Path(__file__).resolve().parent.parent / ".env", override=True)
 
 # from app.data_from_supabase import get_supabase_client
 
