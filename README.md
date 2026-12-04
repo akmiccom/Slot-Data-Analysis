@@ -207,3 +207,19 @@ git push -u origin feature/add-x
 # 4. レビュー後 develop にマージ
 # 5. ステージング確認 → main にマージ
 ```
+
+
+## ローカルのSupabase環境変数（Windows / Python）
+
+このPythonアプリではルートの `.env` を読み込みます（`python-dotenv`）。
+Streamlit の `app/fetch_functions.py` と、スクレイパーの `scraper/data_to_supabase.py` の双方で読み込みます。
+ローカルの `.env` に書かれた値は、同名のWindows環境変数より優先します。
+`.env` が存在しない場合は従来どおり環境変数を使用するため、GitHub ActionsのSecretsを変更する必要はありません。
+
+1. `pip install -r requirements.txt` を実行する。
+2. ルートの `.env` に、スロット分析用の `SUPABASE_URL`、`SUPABASE_ANON_KEY`、`SUPABASE_SECRET_KEY` を設定する（`.env.example` を参照）。既存の `SUPABASE_DB_URL` はそのまま残す。
+3. `streamlit run app/Slot_Data_Analysis.py` と `python -m scraper.scraper` を従来どおり実行し、動作確認する。
+4. 動作確認後に限り、Windowsユーザー環境変数のSupabase関連設定を削除する。
+
+Secret Key / Service Role Key はサーバー側の処理だけに使用し、GitHubにコミットしないでください。
+`.env` は `.gitignore` に登録済みです。
