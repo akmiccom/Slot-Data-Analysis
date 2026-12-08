@@ -1,6 +1,12 @@
 # config/halls.yaml
 halls:
 
+  - name: "マルハン新宿東宝ビル店"
+    prefecture: "東京都"
+    slug: "マルハン新宿東宝ビル店"
+    enabled: true
+    period: 2
+        
   - name: "みとやジャックポット錦糸町"
     prefecture: "東京都"
     slug: "みとやジャックポット錦糸町"
