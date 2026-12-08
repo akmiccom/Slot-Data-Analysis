@@ -217,6 +217,7 @@ __marimo__/
 
 trash/
 .venv/
+.venv_backup/
 secret.json
 notebooks/
 notebook/
