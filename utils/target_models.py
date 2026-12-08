@@ -50,7 +50,7 @@ def load_target_models(path: str | Path = TARGET_MODELS_YAML) -> list[dict]:
 
 
 def build_alias_to_canonical(target_models: list[dict] | None = None) -> dict[str, str]:
-    """正規化済み alias -> canonical_name の辞書を作成する。"""
+    """canonical_name と aliases を正規化した照合辞書を作成する。"""
     if target_models is None:
         target_models = load_target_models()
 
@@ -65,11 +65,7 @@ def build_alias_to_canonical(target_models: list[dict] | None = None) -> dict[st
             continue
 
         aliases = item.get("aliases") or []
-        if not aliases:
-            logger.warning("aliases がない target_models.yaml エントリがあります: %s", canonical_name)
-            continue
-
-        for alias in aliases:
+        for alias in [canonical_name, *aliases]:
             normalized_alias = normalize_model_name(alias)
             if normalized_alias:
                 alias_to_canonical[normalized_alias] = canonical_name

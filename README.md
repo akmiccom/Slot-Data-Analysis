@@ -44,6 +44,33 @@
  
 ---
 
+## 対象機種の追加と手動再取得
+
+- `config/target_models.yaml` の有効な `canonical_name` と `aliases` を照合する。canonical名をaliasesへ重複記載する必要はない。NFKC、空白除去、英字の大文字化、先頭S/L除去で照合し、VとVIは区別する。
+- 通常実行は各店舗の `period` 件の日付リンクを確認し、店舗×日付の既存行が10件以上ならスキップする。機種追加時の自動バックフィルはない。
+- 承認後の手動再取得は、Actionsの `target_dates` に `YYYY-MM-DD` のカンマ区切り、`force_rescrape` に `true` を指定する。`disable_pre_skip` は `false` のままでよい。全有効店舗・全対象機種が対象となり、既存行もupsert更新する。
+- 指定日は店舗トップページの日付リンクに掲載されている必要がある。指定日付だけでは事前スキップを回避できない。未掲載日付を探索する機構はない。
+
+新機種追加時に確認する設定:
+
+| ファイル・処理 | 必要な確認 |
+|---|---|
+| `config/target_models.yaml` | canonical名、表記揺れalias、有効化 |
+| `app/grape_constants.yml` | パーラーディオス下赤塚本店のRB補正、ウイングあすと長町店の差枚補正に使う `grape_contents`（bb/rb/replay/cherryOff）。根拠のある値が必要 |
+| `scraper/preprocess_for_db.py` の `MODELS_ALIAS_MAP` | 旧CSV等の直接入力用。通常スクレイピングではcanonical化済みなので重複追加は不要 |
+| `config/jagglar_rate.json`、`app/grape_constants.yml` の設定別確率 | 既存分析画面の機種別計算に使う。スクレイピングの通常保存には不要だが、分析対応時に確認 |
+| `app/config/constants.py`、`app/utils.py` の `PRIORITY_MODELS` | 既存画面の表示順。取得対象の指定ではない |
+
+2026-10-13時点でマイジャグラーVIの補正定数は既存設定から確定できないため未追加。
+通常店舗では元の値を保存できるが、上記2店舗に未定義機種が含まれると、その店舗・日付は前処理で明示的なエラーとなり保存しない。
+他機種の定数や推測値を流用しない。全店舗の本番再取得前に補正定数を確定する必要がある。
+DB内の `refresh_daily_setting_probabilities` の機種別確率対応は、このリポジトリに定義がないため別途確認する。
+
+本番再取得前に修正反映、対象日付の掲載、補正定数、DBの一意制約（models.name、resultsのhall_id/model_id/unit_no/date）を確認する。
+実行後はActionsの成否だけでなく、機種スキップ・前処理除外・DBエラーのログと、機種別・店舗別・日付別の保存件数を照合する。
+
+ローカル回帰テスト: `python -m unittest discover -s tests -v`（外部サイト・本番DBは使用しない）。
+
 ## アーキテクチャ（データフロー）
 
 1. **Scraper**：サイトから日次データ取得  
@@ -207,3 +234,19 @@ git push -u origin feature/add-x
 # 4. レビュー後 develop にマージ
 # 5. ステージング確認 → main にマージ
 ```
+
+
+## ローカルのSupabase環境変数（Windows / Python）
+
+このPythonアプリではルートの `.env` を読み込みます（`python-dotenv`）。
+Streamlit の `app/fetch_functions.py` と、スクレイパーの `scraper/data_to_supabase.py` の双方で読み込みます。
+ローカルの `.env` に書かれた値は、同名のWindows環境変数より優先します。
+`.env` が存在しない場合は従来どおり環境変数を使用するため、GitHub ActionsのSecretsを変更する必要はありません。
+
+1. `pip install -r requirements.txt` を実行する。
+2. ルートの `.env` に、スロット分析用の `SUPABASE_URL`、`SUPABASE_ANON_KEY`、`SUPABASE_SECRET_KEY` を設定する（`.env.example` を参照）。既存の `SUPABASE_DB_URL` はそのまま残す。
+3. `streamlit run app/Slot_Data_Analysis.py` と `python -m scraper.scraper` を従来どおり実行し、動作確認する。
+4. 動作確認後に限り、Windowsユーザー環境変数のSupabase関連設定を削除する。
+
+Secret Key / Service Role Key はサーバー側の処理だけに使用し、GitHubにコミットしないでください。
+`.env` は `.gitignore` に登録済みです。
