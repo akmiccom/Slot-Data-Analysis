@@ -6,6 +6,30 @@ halls:
     slug: "マルハン新宿東宝ビル店"
     enabled: true
     period: 2
+        
+  - name: "みとやジャックポット錦糸町"
+    prefecture: "東京都"
+    slug: "みとやジャックポット錦糸町"
+    enabled: true
+    period: 2
+
+  - name: "みとや錦糸町北口店"
+    prefecture: "東京都"
+    slug: "みとや錦糸町北口店"
+    enabled: true
+    period: 2
+
+  - name: "みとや錦糸町南口店"
+    prefecture: "東京都"
+    slug: "みとや錦糸町南口店"
+    enabled: true
+    period: 2
+
+  - name: "アイランド筑西店"
+    prefecture: "茨城県"
+    slug: "アイランド筑西店"
+    enabled: true
+    period: 2
 
   - name: "八戸ひまわり"
     prefecture: "青森県"
